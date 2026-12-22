@@ -37,7 +37,7 @@ android {
     ndkVersion = "30.0.16248370"
 
     defaultConfig {
-        applicationId = if (testCopy) "app.absentmotion.test" else if (testerBuild) "app.absentmotion.tester" else "app.absentmotion"
+        applicationId = if (testCopy) "app.ymotion.test" else if (testerBuild) "app.ymotion.tester" else "app.ymotion"
         if (testCopy) versionNameSuffix = "-test"
         manifestPlaceholders["appLabel"] = if (testCopy) "Ymotion Test" else if (testerBuild) "Ymotion Tester" else "Ymotion"
         minSdk = 33

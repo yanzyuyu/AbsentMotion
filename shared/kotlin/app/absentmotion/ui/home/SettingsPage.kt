@@ -1,7 +1,6 @@
 package app.absentmotion.ui.home
 
 import androidx.annotation.StringRes
-import app.absentmotion.ui.AppDialog
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -120,7 +119,6 @@ internal fun SettingsPage(settings: AppSettings, onRestored: () -> Unit, onClose
         HomeChrome.settingsSection?.let { open = it; HomeChrome.settingsSection = null }
     }
     var language by remember { mutableStateOf(false) }
-    var demoNote by remember { mutableStateOf(false) }
     val mainScroll = rememberScrollState()
     BackHandler { if (open != null) open = null else onClose() }
     fun choose(section: SettingsSection) {
@@ -136,19 +134,12 @@ internal fun SettingsPage(settings: AppSettings, onRestored: () -> Unit, onClose
                             (slideOutHorizontally(tween(300, easing = FastOutSlowInEasing)) { if (forward) -it / 5 else it / 5 } + fadeOut(tween(160)))
                     }, label = "settings") { page ->
                         if (page == null) Main(mainScroll, ::choose, onClose)
-                        else Page(page, settings, onRestored, { demoNote = it }) { open = null }
+                        else Page(page, settings, onRestored) { open = null }
                     }
                 }
             }
         }
         if (language) app.absentmotion.ui.editor.panels.NativeOverlayLayer { app.absentmotion.ui.onboarding.LanguageDialog { language = false } }
-        if (demoNote) AppDialog(
-            onDismissRequest = { demoNote = false },
-            title = { Text(stringResource(R.string.demo_mode_is_on), color = Am.Navy) },
-            text = { Text(stringResource(R.string.the_media_picker_lists_only_albums), color = Am.Navy) },
-            confirmButton = { DialogPill(stringResource(R.string.ok)) { demoNote = false } },
-            containerColor = Am.Card,
-        )
     }
 }
 
@@ -285,7 +276,7 @@ private fun SectionRow(section: SettingsSection, onClick: () -> Unit) {
 
 @Composable
 private fun Page(
-    section: SettingsSection, settings: AppSettings, onRestored: () -> Unit, onDemoMode: (Boolean) -> Unit, onBack: () -> Unit,
+    section: SettingsSection, settings: AppSettings, onRestored: () -> Unit, onBack: () -> Unit,
 ) {
     val scroll = rememberScrollState()
     Column(Modifier.fillMaxSize()) {
@@ -328,17 +319,6 @@ private fun Page(
                         SettingsBubble {
                             Column(Modifier.padding(vertical = 6.dp)) {
                                 PlaybackAdvancedRows(settings)
-                            }
-                        }
-                    }
-                    if (settings.demoModeShown || app.absentmotion.Tier.has(app.absentmotion.Feature.AiSmooth) || app.absentmotion.Tier.has(app.absentmotion.Feature.AiEnhance)) {
-                        Appear(2) {
-                            SettingsBubble {
-                                Column(Modifier.padding(vertical = 4.dp)) {
-                                    DemoModeRow(settings, onDemoMode)
-                                    if (settings.demoModeShown) Divider(16.dp)
-                                    AiGpuRow()
-                                }
                             }
                         }
                     }

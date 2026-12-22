@@ -88,7 +88,7 @@
     <string name="export_save_gif">Save GIF</string>
     <string name="export_save_image">Save image</string>
     <string name="export_saving">Saving…</string>
-    <string name="keep_absentmotion_open_and_your_screen">Keep AbsentMotion open and your screen on until the export has finished.</string>
+    <string name="keep_absentmotion_open_and_your_screen">Keep Ymotion open and your screen on until the export has finished.</string>
     <string name="gif">GIF</string>
     <string name="export">Export</string>
     <string name="also_keep_a_copy_as_a">Also keep a copy as a Template</string>
@@ -143,7 +143,7 @@
     <string name="could_not_open_this_project">Could not open this project</string>
     <string name="restore">Restore</string>
     <string name="discard">Discard</string>
-    <string name="absentmotion_closed_unexpectedly">AbsentMotion closed unexpectedly</string>
+    <string name="absentmotion_closed_unexpectedly">Ymotion closed unexpectedly</string>
     <string name="restore_this_version">Restore this version?</string>
     <string name="no_earlier_versions_yet_a_version">No earlier versions yet. A version is kept each time the project is opened or closed, and every two minutes while you edit.</string>
     <string name="still_working">Still working…</string>
@@ -160,7 +160,7 @@
     <string name="settings_media">Media engine</string>
     <string name="settings_media_standard">Standard</string>
     <string name="settings_media_ffamp">FFamp</string>
-    <string name="settings_media_hint">FFamp is AbsentMotion\'s own engine for videos and sounds: faster, and it opens more file types. Standard uses the phone\'s own decoders. A change takes effect the next time AbsentMotion starts.</string>
+    <string name="settings_media_hint">FFamp is Ymotion\'s own engine for videos and sounds: faster, and it opens more file types. Standard uses the phone\'s own decoders. A change takes effect the next time Ymotion starts.</string>
     <string name="playback_resampling">Playback Resampling</string>
     <string name="settings">Settings</string>
     <string name="your_video_ended_early_so_its">Your video ended early, so its last frame is held.\nSwap in a longer clip for a cleaner result.</string>
@@ -581,7 +581,7 @@
     <string name="home_restore_version_failed">Could not restore this version. Free some storage space.</string>
     <string name="home_restore_version_damaged">This version is damaged and cannot be restored. Choose another version.</string>
     <string name="home_version_restored">Version restored</string>
-    <string name="home_close_save_failed">Your last changes could not be saved. Free some storage space, then tap Try Again. If you close without saving, AbsentMotion offers these changes again the next time it starts.</string>
+    <string name="home_close_save_failed">Your last changes could not be saved. Free some storage space, then tap Try Again. If you close without saving, Ymotion offers these changes again the next time it starts.</string>
     <string name="home_save_failed_retry">Try Again</string>
     <string name="home_save_failed_leave">Close Without Saving</string>
     <string name="home_search_hint">Search projects and assets</string>

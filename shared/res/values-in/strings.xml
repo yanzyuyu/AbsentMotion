@@ -88,7 +88,7 @@
     <string name="export_save_gif">Simpan GIF</string>
     <string name="export_save_image">Simpan gambar</string>
     <string name="export_saving">Menyimpan…</string>
-    <string name="keep_absentmotion_open_and_your_screen">Biarkan AbsentMotion tetap terbuka dan layar tetap menyala hingga ekspor selesai.</string>
+    <string name="keep_absentmotion_open_and_your_screen">Biarkan Ymotion tetap terbuka dan layar tetap menyala hingga ekspor selesai.</string>
     <string name="gif">GIF</string>
     <string name="export">Ekspor</string>
     <string name="also_keep_a_copy_as_a">Simpan juga salinannya sebagai Template</string>
@@ -143,7 +143,7 @@
     <string name="could_not_open_this_project">Tidak dapat membuka proyek ini</string>
     <string name="restore">Pulihkan</string>
     <string name="discard">Buang</string>
-    <string name="absentmotion_closed_unexpectedly">AbsentMotion tertutup secara tak terduga</string>
+    <string name="absentmotion_closed_unexpectedly">Ymotion tertutup secara tak terduga</string>
     <string name="restore_this_version">Pulihkan versi ini?</string>
     <string name="no_earlier_versions_yet_a_version">Belum ada versi sebelumnya. Versi disimpan setiap kali proyek dibuka atau ditutup, dan setiap dua menit saat Anda mengedit.</string>
     <string name="still_working">Masih memproses…</string>
@@ -160,7 +160,7 @@
     <string name="settings_media">Mesin media</string>
     <string name="settings_media_standard">Standar</string>
     <string name="settings_media_ffamp">FFamp</string>
-    <string name="settings_media_hint">FFamp adalah mesin milik AbsentMotion untuk video dan suara: lebih cepat, dan bisa membuka lebih banyak jenis file. Standar memakai decoder bawaan ponsel. Perubahan berlaku saat AbsentMotion dibuka lagi.</string>
+    <string name="settings_media_hint">FFamp adalah mesin milik Ymotion untuk video dan suara: lebih cepat, dan bisa membuka lebih banyak jenis file. Standar memakai decoder bawaan ponsel. Perubahan berlaku saat Ymotion dibuka lagi.</string>
     <string name="playback_resampling">Resampling pemutaran</string>
     <string name="settings">Pengaturan</string>
     <string name="your_video_ended_early_so_its">Video Anda berakhir lebih awal, jadi frame terakhirnya ditahan.\nGanti dengan klip yang lebih panjang untuk hasil yang lebih rapi.</string>
@@ -579,7 +579,7 @@
     <string name="home_restore_version_failed">Tidak dapat memulihkan versi ini. Kosongkan sedikit ruang penyimpanan.</string>
     <string name="home_restore_version_damaged">Versi ini rusak dan tidak dapat dipulihkan. Pilih versi lain.</string>
     <string name="home_version_restored">Versi dipulihkan</string>
-    <string name="home_close_save_failed">Perubahan terakhir Anda tidak dapat disimpan. Kosongkan sedikit ruang penyimpanan, lalu ketuk Coba lagi. Jika Anda menutup tanpa menyimpan, AbsentMotion akan menawarkan perubahan ini lagi saat berikutnya dimulai.</string>
+    <string name="home_close_save_failed">Perubahan terakhir Anda tidak dapat disimpan. Kosongkan sedikit ruang penyimpanan, lalu ketuk Coba lagi. Jika Anda menutup tanpa menyimpan, Ymotion akan menawarkan perubahan ini lagi saat berikutnya dimulai.</string>
     <string name="home_save_failed_retry">Coba lagi</string>
     <string name="home_save_failed_leave">Tutup tanpa menyimpan</string>
     <string name="home_search_hint">Cari proyek dan aset</string>
