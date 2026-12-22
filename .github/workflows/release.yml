@@ -5,7 +5,7 @@ on:
     inputs:
       tag:
         description: Release tag name
-        default: 'v5.7.0-ymotion.1'
+        default: 'v5.7.0-ymotion-final'
   push:
     tags:
       - 'v*-ymotion*'
@@ -13,6 +13,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   release-arm64:
@@ -45,6 +49,28 @@ jobs:
         run: |
           rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-
+      - name: Cache Rust amrust
+        uses: actions/cache@v4
+        with:
+          path: shared/rust/amrust/target
+          key: amrust-${{ hashFiles('shared/rust/amrust/Cargo.toml', 'shared/rust/amrust/src/**') }}
+          restore-keys: |
+            amrust-
+      - name: Cache Skia
+        id: skia-cache
+        uses: actions/cache@v4
+        with:
+          path: third_party/skia
+          key: skia-compat-arm64-v1-${{ hashFiles('tools/build_skia.sh', 'tools/skia-args.gn', 'tools/skia-patches/**') }}
       - name: Install Rust and build amrust
         run: |
           curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --target aarch64-linux-android
@@ -52,7 +78,10 @@ jobs:
           cargo test --manifest-path shared/rust/amrust/Cargo.toml
           bash tools/build_rust.sh arm64-v8a
       - name: Build Skia for Android 8
-        run: tools/build_skia.sh compat
+        if: steps.skia-cache.outputs.cache-hit != 'true'
+        run: |
+          tools/build_skia.sh compat
+          rm -rf third_party/skia/out/android-arm64-compat/obj third_party/skia/.git
       - name: Build compat arm64 release APK
         run: ./gradlew :app:assembleCompatRelease --no-daemon
       - name: Check unsigned APK packaging
