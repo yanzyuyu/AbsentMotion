@@ -5,9 +5,10 @@ on:
     inputs:
       tag:
         description: Release tag name
-        default: 'v5.7.0-rust.1'
+        default: 'v5.7.0-ymotion.1'
   push:
     tags:
+      - 'v*-ymotion*'
       - 'v*-rust*'
 
 permissions:
@@ -61,24 +62,24 @@ jobs:
       - name: Sign APK
         run: |
           RAW_APK="$(ls android/build/outputs/apk/compat/release/*.apk | head -n 1)"
-          OUT_APK="AbsentMotion-5.7.0-rust-arm64.apk"
+          OUT_APK="Ymotion-5.7.0-arm64.apk"
           PASS="$(python3 -c 'import secrets; print(secrets.token_hex(16))')"
-          keytool -genkeypair -v -keystore /tmp/release.jks -alias absentmotion -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PASS" -keypass "$PASS" -dname "CN=AbsentMotion,O=yanzyuyu,C=ID"
+          keytool -genkeypair -v -keystore /tmp/release.jks -alias ymotion -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PASS" -keypass "$PASS" -dname "CN=Ymotion,O=yanzyuyu,C=ID"
           "$ANDROID_HOME/build-tools/37.0.0/zipalign" -f -p 4 "$RAW_APK" /tmp/aligned.apk
-          "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign --ks /tmp/release.jks --ks-key-alias absentmotion --ks-pass "pass:$PASS" --key-pass "pass:$PASS" --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out "$OUT_APK" /tmp/aligned.apk
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign --ks /tmp/release.jks --ks-key-alias ymotion --ks-pass "pass:$PASS" --key-pass "pass:$PASS" --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out "$OUT_APK" /tmp/aligned.apk
           "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify "$OUT_APK"
           rm -f /tmp/release.jks /tmp/aligned.apk
           ls -lh "$OUT_APK"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: AbsentMotion-5.7.0-rust-arm64-apk
-          path: AbsentMotion-5.7.0-rust-arm64.apk
+          name: Ymotion-5.7.0-arm64-apk
+          path: Ymotion-5.7.0-arm64.apk
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || 'v5.7.0-rust.1' }}
-          ASSET: AbsentMotion-5.7.0-rust-arm64.apk
+          TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || 'v5.7.0-ymotion.1' }}
+          ASSET: Ymotion-5.7.0-arm64.apk
         run: |
           python3 - <<'PY'
           import json
@@ -109,8 +110,8 @@ jobs:
                   raise
               payload = json.dumps({
                   "tag_name": tag,
-                  "name": f"AbsentMotion {tag}",
-                  "body": "Signed arm64-v8a compat release (minSdk 26) built with Rust core amrust (XML parser, structural migration, importer guards, audio DSP) alongside original C++ Skia engine.",
+                  "name": f"Ymotion {tag}",
+                  "body": "Ymotion signed arm64-v8a release (minSdk 26) with sage green theme, Y logo, Rust core amrust, and optimized C++ Skia engine. Based on AbsentMotion (https://github.com/Comett1225/AbsentMotion) under Apache-2.0.",
                   "draft": False,
                   "prerelease": False,
               }).encode("utf-8")

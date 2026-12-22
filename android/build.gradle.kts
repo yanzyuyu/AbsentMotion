@@ -39,7 +39,7 @@ android {
     defaultConfig {
         applicationId = if (testCopy) "app.absentmotion.test" else if (testerBuild) "app.absentmotion.tester" else "app.absentmotion"
         if (testCopy) versionNameSuffix = "-test"
-        manifestPlaceholders["appLabel"] = if (testCopy) "AbsentMotion Test" else if (testerBuild) "AbsentMotion Tester" else "AbsentMotion"
+        manifestPlaceholders["appLabel"] = if (testCopy) "Ymotion Test" else if (testerBuild) "Ymotion Tester" else "Ymotion"
         minSdk = 33
         targetSdk = 37
         versionCode = appVersion.getProperty("versionCode").toInt()

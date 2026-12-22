@@ -98,7 +98,9 @@ private fun AboutPage(onClose: () -> Unit, onLicences: () -> Unit, onWhatsNew: (
             val room = maxWidth
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.widthIn(max = room * 0.66f)) {
-                    Text("AbsentMotion", color = Am.Navy, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                    Text("Ymotion", color = Am.Navy, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                    Text("Based on AbsentMotion by the AbsentMotion authors · github.com/Comett1225/AbsentMotion",
+                        Modifier.padding(top = 2.dp), color = Am.HomeDim, fontSize = 11.sp)
                     if (version.isNotEmpty()) Text(stringResource(if (Tier.compatible) R.string.about_version_compatible else R.string.about_version, version.keptLeftToRight()),
                         Modifier.padding(top = 2.dp), color = Am.HomeMid, fontSize = 14.sp)
                     if (notes != null) Box(

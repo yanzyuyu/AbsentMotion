@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.input.pointer.pointerInput
@@ -115,21 +116,28 @@ fun AdaptiveSections(sections: List<@Composable ColumnScope.() -> Unit>, modifie
     }
 }
 
-private val LogoOrange = Color(0xFFFF5A36)
+private val LogoSage = Color(0xFF5A8266)
 
-private val LogoMark: ImageVector = ImageVector.Builder("AbsentMotionLogo", 108.dp, 108.dp, 108f, 108f).apply {
-    listOf(
-        "M31.447,45.792 A24,24 0 0 1 74.785,42",
-        "M44.238,75.925 A24,24 0 0 1 30.131,56.509",
-        "M64.521,75.571 A24,24 0 0 1 54.838,77.985",
-    ).forEach { addPath(addPathNodes(it), stroke = SolidColor(Color.White), strokeLineWidth = 7f, strokeLineCap = StrokeCap.Round) }
-    addPath(addPathNodes("M69.412,68.776 a3.5,3.5 0 1 0 7,0 a3.5,3.5 0 1 0 -7,0 z"), fill = SolidColor(Color.White))
-    addPath(addPathNodes("M47,54 a7,7 0 1 0 14,0 a7,7 0 1 0 -14,0 z"), fill = SolidColor(Color.White))
+private val LogoMark: ImageVector = ImageVector.Builder("YmotionLogo", 108.dp, 108.dp, 108f, 108f).apply {
+    addPath(
+        addPathNodes("M35,38 L54,57 L73,38"),
+        stroke = SolidColor(Color.White),
+        strokeLineWidth = 8.5f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round,
+    )
+    addPath(
+        addPathNodes("M54,57 L54,78"),
+        stroke = SolidColor(Color.White),
+        strokeLineWidth = 8.5f,
+        strokeLineCap = StrokeCap.Round,
+    )
+    addPath(addPathNodes("M54,23 L59,28 L54,33 L49,28 Z"), fill = SolidColor(Color.White))
 }.build()
 
 @Composable
 fun AppLogo(size: Dp, modifier: Modifier = Modifier) {
-    Box(modifier.size(size).clip(RoundedCornerShape(size * 0.22f)).background(LogoOrange)) {
+    Box(modifier.size(size).clip(RoundedCornerShape(size * 0.22f)).background(LogoSage)) {
         Image(LogoMark, null, Modifier.fillMaxSize())
     }
 }
