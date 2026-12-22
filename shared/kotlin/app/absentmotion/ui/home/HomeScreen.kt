@@ -326,7 +326,8 @@ fun HomeScreen(
                 }
                 Spacer(Modifier.height(if (HomeChrome.systemBar) navInset + 72.dp else BarHeight + navInset))
             }
-            val goPage = { it: Int -> page = it; if (it >= 2) search = null; if (it != 2) customizingTools = false }
+            val goPage = { it: Int -> page = if (it == 1) 1 else 0; customizingTools = false }
+            LaunchedEffect(page) { if (page !in 0..1) page = 0 }
             val covered = settingsOpen || creating || drawer.isOpen || drawer.targetValue == DrawerValue.Open || chosen.isNotEmpty() || deletingMany != null || toReport.isNotEmpty() || customizingTools
             DisposableEffect(covered) { HomeChrome.covered = covered; onDispose { HomeChrome.covered = false } }
             LaunchedEffect(HomeChrome.newAsked) { if (HomeChrome.newAsked) { HomeChrome.newAsked = false; newProject() } }
@@ -1039,7 +1040,6 @@ private fun BottomBar(onNew: () -> Unit, page: Int, onPage: (Int) -> Unit, modif
     val haptics = LocalHapticFeedback.current
     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
     val gap = with(LocalDensity.current) { 56.dp.toPx() }
-    val tools = app.absentmotion.platform.PlatformFeatures.tools
     var held by remember { mutableStateOf(false) }
     val current by androidx.compose.runtime.rememberUpdatedState(page)
     val go by androidx.compose.runtime.rememberUpdatedState(onPage)
@@ -1048,7 +1048,7 @@ private fun BottomBar(onNew: () -> Unit, page: Int, onPage: (Int) -> Unit, modif
         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(BarHeight + navInset).shadow(8.dp).background(Am.Card))
         Row(
             Modifier.align(Alignment.BottomCenter).then(if (wide) Modifier.widthIn(max = 600.dp) else Modifier).fillMaxWidth().height(BarHeight + navInset)
-                .pointerInput(rtl, gap, tools) {
+                .pointerInput(rtl, gap) {
                     awaitEachGesture {
                         val initial = androidx.compose.ui.input.pointer.PointerEventPass.Initial
                         val down = awaitFirstDown(requireUnconsumed = false, pass = initial)
@@ -1062,7 +1062,14 @@ private fun BottomBar(onNew: () -> Unit, page: Int, onPage: (Int) -> Unit, modif
                         if (early != null) return@awaitEachGesture
                         var at = current
                         fun slide(x: Float): Boolean {
-                            val next = BarSlide.tab(x, size.width.toFloat(), gap, tools, rtl) ?: return false
+                            val side = (size.width - gap) / 2f
+                            if (side <= 0f) return false
+                            val pos = (if (rtl) size.width - x else x).coerceIn(0f, size.width.toFloat())
+                            val next = when {
+                                pos < side -> 0
+                                pos > side + gap -> 1
+                                else -> null
+                            } ?: return false
                             if (next == at) return false
                             at = next
                             go(next)
@@ -1085,15 +1092,9 @@ private fun BottomBar(onNew: () -> Unit, page: Int, onPage: (Int) -> Unit, modif
             Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
                 BarItem(stringResource(R.string.home_tab_projects), if (page == 0) HomeIcons.ProjectsTab else HomeIcons.ProjectsTabOff, held && page == 0) { onPage(0) }
             }
-            Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
-                BarItem(stringResource(R.string.home_tab_community), if (page == 3) HomeIcons.CommunityTabOn else HomeIcons.CommunityTab, held && page == 3) { onPage(3) }
-            }
             Spacer(Modifier.width(56.dp))
             Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
                 BarItem(stringResource(R.string.home_tab_templates), if (page == 1) HomeIcons.TemplatesTabOn else HomeIcons.TemplatesTab, held && page == 1) { onPage(1) }
-            }
-            Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
-                if (tools) BarItem(stringResource(R.string.home_tab_tools), if (page == 2) HomeIcons.ToolsTabOn else HomeIcons.ToolsTab, held && page == 2) { onPage(2) }
             }
         }
         val press = remember { MutableInteractionSource() }
