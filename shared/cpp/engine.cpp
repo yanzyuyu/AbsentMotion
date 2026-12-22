@@ -235,7 +235,7 @@ public:
     void releaseBuffers() override;
     void trim() override;
     void syncPipelines();
-    void flushPartial(bool force = false);
+    void flushPartial(bool force = false, bool syncCpu = true);
     void waitGpu();
     int fPartialFlushes = 0;
     bool layerQuad(int64_t layerId, double timeMs, float xy[8]) override;
@@ -1366,7 +1366,7 @@ int EngineImpl::renderScene(Target* target, double timeMs, float scale, float dx
                             uint32_t background, int64_t selectedId, int handles, const PreviewOptions& view) {
     return this->frame(target, 0, false, [&](SkCanvas* canvas) {
         const LayerEffects fx = this->layerEffects();
-        const std::function<void()> settle = [this] { this->flushPartial(true); };
+        const std::function<void()> settle = [this] { this->flushPartial(true, false); };
         SetFastShutterBlur(!fAccurateBlur);
         SetPreviewSettle(fAccurateBlur ? &settle : nullptr);
         RenderPreview(canvas, target->width, target->height, fScene, timeMs, scale, dx, dy, background,
@@ -1506,10 +1506,10 @@ void EngineImpl::releaseBuffers() {
     this->syncGpu();
 }
 
-void EngineImpl::flushPartial(bool force) {
+void EngineImpl::flushPartial(bool force, bool syncCpu) {
     if (fGpuFailed) return;
     if (fGanesh) {
-        if (force || ++fPartialFlushes % 4 == 0) fGanesh->flushAndSubmit(GrSyncCpu::kYes);
+        if (force || ++fPartialFlushes % 4 == 0) fGanesh->flushAndSubmit(syncCpu ? GrSyncCpu::kYes : GrSyncCpu::kNo);
         return;
     }
     if (!fGraphite) return;
@@ -1523,7 +1523,7 @@ void EngineImpl::flushPartial(bool force) {
         this->failGpu(nullptr);
         return;
     }
-    if (wait) this->waitGpu();
+    if (wait && syncCpu) this->waitGpu();
 }
 
 void EngineImpl::syncPipelines() {
