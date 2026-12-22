@@ -239,7 +239,7 @@ private fun Main(
     Column(Modifier.fillMaxSize()) {
         Header(stringResource(R.string.settings), scroll, onClose)
         Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Appear(0) { AppCard(settings, onWhatsNew) }
+            Appear(0) { AppCard(onWhatsNew) }
             Appear(1) { WideTile(SettingsSection.Customization, swatches = true) { onOpen(SettingsSection.Customization) } }
             Appear(2) {
                 SettingsBubble {
@@ -256,7 +256,7 @@ private fun Main(
 }
 
 @Composable
-private fun AppCard(settings: AppSettings, onWhatsNew: () -> Unit) {
+private fun AppCard(onWhatsNew: () -> Unit) {
     val context = LocalContext.current
     val version = app.absentmotion.platform.appVersion().trim()
     val notes = remember { WhatsNewNotes.currentName(context) != null }
@@ -269,9 +269,10 @@ private fun AppCard(settings: AppSettings, onWhatsNew: () -> Unit) {
                 if (version.isNotEmpty()) Text(stringResource(R.string.about_version, version.keptLeftToRight()), color = Am.HomeDim, fontSize = 14.sp)
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CardButton(stringResource(R.string.update_check_now), Modifier.weight(1f), primary = true, busy = Updates.checking) { Updates.check(context, settings, manual = true) }
-            if (notes) CardButton(stringResource(R.string.settings_whats_new), Modifier.weight(1f), primary = false, onClick = onWhatsNew)
+        if (notes) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                CardButton(stringResource(R.string.settings_whats_new), Modifier.weight(1f), primary = false, onClick = onWhatsNew)
+            }
         }
     }
 }
@@ -330,7 +331,6 @@ private fun SupportCard(onCrashLogs: () -> Unit, onAbout: () -> Unit) {
     val rows = listOf(
         Triple("flag", R.string.settings_report_issue, Color(0xFFE5484D)) to { runCatching { links.openUri(found.form) }; Unit },
         Triple("bulb", R.string.settings_suggest_feature, Color(0xFFE0A100)) to { runCatching { links.openUri(found.feature) }; Unit },
-        Triple("chat", R.string.join_discord, Color(0xFF5865F2)) to { runCatching { links.openUri(found.discord) }; Unit },
         Triple("alert", R.string.crash_logs, Color(0xFF8A8F98)) to onCrashLogs,
     )
     SettingsBubble {
@@ -407,20 +407,13 @@ private fun Page(
                 SettingsSection.Advanced -> {
                     Appear(1) {
                         SettingsBubble {
-                            Column(Modifier.padding(vertical = 4.dp)) {
-                                SwitchRow(stringResource(R.string.update_check_on_open), settings.autoUpdateCheck, enabled = true) { settings.chooseUpdates(it) }
-                            }
-                        }
-                    }
-                    Appear(2) {
-                        SettingsBubble {
                             Column(Modifier.padding(vertical = 6.dp)) {
                                 PlaybackAdvancedRows(settings)
                             }
                         }
                     }
                     if (settings.demoModeShown || app.absentmotion.Tier.has(app.absentmotion.Feature.AiSmooth) || app.absentmotion.Tier.has(app.absentmotion.Feature.AiEnhance)) {
-                        Appear(3) {
+                        Appear(2) {
                             SettingsBubble {
                                 Column(Modifier.padding(vertical = 4.dp)) {
                                     DemoModeRow(settings, onDemoMode)

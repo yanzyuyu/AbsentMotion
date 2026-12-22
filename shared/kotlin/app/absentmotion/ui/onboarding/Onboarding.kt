@@ -71,7 +71,6 @@ import app.absentmotion.ui.adaptive.WideFrom
 import app.absentmotion.ui.editor.PanelIcons
 import app.absentmotion.ui.editor.PhoneScreen
 import app.absentmotion.ui.home.HomeIcons
-import app.absentmotion.ui.home.RefSwitch
 import app.absentmotion.ui.home.TitleBar
 import app.absentmotion.ui.theme.Am
 import app.absentmotion.ui.theme.enterFade
@@ -136,7 +135,7 @@ fun Onboarding(settings: AppSettings, first: FirstRun, engine: () -> EngineThrea
                             else -> step = OnboardingStep.Check
                         }
                     }
-                    OnboardingStep.Check -> CheckStep(settings, engine) {
+                    OnboardingStep.Check -> CheckStep(engine) {
                         settings.chooseUpdates(settings.checkUpdates)
                         settings.onboarding = ONBOARDING_DONE
                         onDone()
@@ -256,7 +255,7 @@ private fun LanguageStep(onContinue: (AppLanguage) -> Unit) {
 }
 
 @Composable
-private fun CheckStep(settings: AppSettings, engine: () -> EngineThread, onDone: () -> Unit) {
+private fun CheckStep(engine: () -> EngineThread, onDone: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var job by remember { mutableStateOf<Job?>(null) }
@@ -293,8 +292,6 @@ private fun CheckStep(settings: AppSettings, engine: () -> EngineThread, onDone:
     }
     val actions: @Composable () -> Unit = {
         Footer {
-            UpdateChoice(settings)
-            Spacer(Modifier.height(10.dp))
             val runLabel = stringResource(if (running) R.string.onboarding_check_running else R.string.onboarding_check_run)
             val skipLabel = stringResource(R.string.action_skip)
             if (finished) FilledButton(stringResource(R.string.action_continue), enabled = true, onClick = onDone)
@@ -311,21 +308,6 @@ private fun CheckStep(settings: AppSettings, engine: () -> EngineThread, onDone:
     } else Column(Modifier.fillMaxSize().enterFade()) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) { main() }
         actions()
-    }
-}
-
-@Composable
-private fun UpdateChoice(settings: AppSettings) {
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Am.Card).padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.update_check_on_open), color = Am.HomeInk, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
-            Text(stringResource(R.string.update_check_note), Modifier.padding(top = 2.dp), color = Am.HomeMid, fontSize = 13.sp, lineHeight = 18.sp)
-        }
-        Spacer(Modifier.width(8.dp))
-        RefSwitch(settings.checkUpdates, enabled = true) { settings.chooseUpdates(it) }
     }
 }
 
