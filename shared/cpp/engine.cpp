@@ -238,6 +238,7 @@ public:
     void flushPartial(bool force = false, bool syncCpu = true);
     void waitGpu();
     int fPartialFlushes = 0;
+    sk_sp<SkSurface> fLayerSurface;
     bool layerQuad(int64_t layerId, double timeMs, float xy[8]) override;
     bool propertyNumbers(int64_t layerId, int effect, const std::string& name, double timeMs, float values[3]) override;
     bool layerMatrix(int64_t layerId, double timeMs, float m[18]) override;
@@ -649,6 +650,7 @@ bool EngineImpl::init(std::string* error) {
 EngineImpl::~EngineImpl() {
     while (!fTargets.empty()) this->detach(fTargets.back().get());
     fBufferSurfaces.clear();
+    fLayerSurface.reset();
     fUploads.clear();
     fPictures.clear();
     fVideoFrames.clear();
@@ -1500,22 +1502,23 @@ void EngineImpl::waitGpu() {
 }
 
 void EngineImpl::releaseBuffers() {
-    if (fBufferSurfaces.empty()) return;
+    if (fBufferSurfaces.empty() && !fLayerSurface) return;
     this->syncGpu();
     fBufferSurfaces.clear();
+    fLayerSurface.reset();
     this->syncGpu();
 }
 
 void EngineImpl::flushPartial(bool force, bool syncCpu) {
     if (fGpuFailed) return;
     if (fGanesh) {
-        if (force || ++fPartialFlushes % 4 == 0) fGanesh->flushAndSubmit(syncCpu ? GrSyncCpu::kYes : GrSyncCpu::kNo);
+        if (force || ++fPartialFlushes % 16 == 0) fGanesh->flushAndSubmit(syncCpu ? GrSyncCpu::kYes : GrSyncCpu::kNo);
         return;
     }
     if (!fGraphite) return;
     const size_t budget = std::max<size_t>(fRecorder->maxBudgetedBytes(), 64u << 20);
     const size_t held = fRecorder->currentBudgetedBytes() - std::min(fRecorder->currentBudgetedBytes(), fRecorder->currentPurgeableBytes());
-    const bool wait = force || ++fPartialFlushes % 4 == 0 || held >= budget / 2;
+    const bool wait = force || ++fPartialFlushes % 16 == 0 || held >= budget / 2;
     std::unique_ptr<skgpu::graphite::Recording> recording = fRecorder->snap();
     if (!recording) return;
     if (!fGraphite->insertRecording({recording.get()}) || !fGraphite->submit(skgpu::graphite::SyncToCpu::kNo)) {
@@ -1533,6 +1536,7 @@ void EngineImpl::syncPipelines() {
 }
 
 void EngineImpl::trim() {
+    fLayerSurface.reset();
     fTrails.clear();
     fEffects.forgetHeld();
     ClearBrushImages();
@@ -1793,6 +1797,7 @@ bool EngineImpl::readSurface(SkSurface* surface, const SkImageInfo& out, bool ti
 
 int EngineImpl::failGpu(Target* target) {
     fGpuFailed = true;
+    fLayerSurface.reset();
     if (fDevice) vkDeviceWaitIdle(fDevice);
     if (target && target->swapchain) {
         target->surfaces.clear();
@@ -1843,7 +1848,13 @@ int EngineImpl::frame(Target* target, int64_t presentTimeNs, bool sync,
             const bool needsBreak = target->encoder && std::any_of(fScene.layers.begin(), fScene.layers.end(), [&](const Layer& l) {
                 return l.activeAt(timeMs) && (l.kind == "embedScene" || fEffects.active(l));
             });
-            sk_sp<SkSurface> layer = needsBreak || grabbing || fAccurateBlur ? SkSurfaces::RenderTarget(fRecorder.get(), surface->imageInfo()) : nullptr;
+            sk_sp<SkSurface> layer;
+            if (needsBreak || grabbing || fAccurateBlur) {
+                if (!fLayerSurface || fLayerSurface->imageInfo() != surface->imageInfo()) {
+                    fLayerSurface = SkSurfaces::RenderTarget(fRecorder.get(), surface->imageInfo());
+                }
+                layer = fLayerSurface;
+            }
             if (layer) {
                 layer->getCanvas()->clear(SK_ColorTRANSPARENT);
                 const std::function<void()> flush = [this] { this->flushPartial(); };
