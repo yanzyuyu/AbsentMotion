@@ -76,24 +76,21 @@ internal fun BarButton(
 
 internal object ChromeIcons {
     val Exit = icon("Exit", stroke = "M8 17L3 12L8 7M3 12L15 12M15 21L19 21A2 2 0 0 0 21 19L21 5A2 2 0 0 0 19 3L15 3")
-    val Back = icon("Back", stroke = "M12 19L5 12L12 5M19 12L5 12")
+    val Back = icon("Back", stroke = "M11 18.5L4.5 12L11 5.5M5 12H19.5", width = 2.1f)
     val Gear = icon("Gear", stroke = "M9.671 4.136A2.34 2.34 0 0 1 14.33 4.136A2.34 2.34 0 0 0 17.649 6.051A2.34 2.34 0 0 1 19.979 10.084A2.34 2.34 0 0 0 19.979 13.915" +
             "A2.34 2.34 0 0 1 17.649 17.948A2.34 2.34 0 0 0 14.33 19.863A2.34 2.34 0 0 1 9.671 19.863A2.34 2.34 0 0 0 6.351 17.948A2.34 2.34 0 0 1 4.021 13.915" +
             "A2.34 2.34 0 0 0 4.021 10.084A2.34 2.34 0 0 1 6.35 6.051A2.34 2.34 0 0 0 9.669 4.136M9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12Z")
     val Share = icon("Share", stroke = "M21 13L21 19A2 2 0 0 1 19 21L5 21A2 2 0 0 1 3 19L3 5A2 2 0 0 1 5 3L11 3M21 3L12 12M15 3L21 3L21 9")
     val Trash = icon("Trash", stroke = "M10 11L10 17M14 11L14 17M19 6L19 20A2 2 0 0 1 17 22L7 22A2 2 0 0 1 5 20L5 6M3 6L21 6M8 6L8 4A2 2 0 0 1 10 2L14 2A2 2 0 0 1 16 4L16 6")
-    val More = icon("More", fill = "M5.5 12A1.5 1.5 0 1 0 8.5 12A1.5 1.5 0 1 0 5.5 12ZM10.5 12A1.5 1.5 0 1 0 13.5 12A1.5 1.5 0 1 0 10.5 12ZM15.5 12A1.5 1.5 0 1 0 18.5 12" +
-            "A1.5 1.5 0 1 0 15.5 12Z", stroke = "M2 12A10 10 0 1 0 22 12A10 10 0 1 0 2 12Z")
+    val More = icon("More", fill = "M5.5 12A1.75 1.75 0 1 0 9 12A1.75 1.75 0 1 0 5.5 12ZM10.25 12A1.75 1.75 0 1 0 13.75 12A1.75 1.75 0 1 0 10.25 12ZM15 12A1.75 1.75 0 1 0 18.5 12A1.75 1.75 0 1 0 15 12Z")
 
-    val Undo = icon("Undo", stroke = "M9 14L4 9L9 4M4 9L14.5 9A5.5 5.5 0 0 1 20 14.5A5.5 5.5 0 0 1 14.5 20L11 20")
-    val Redo = icon("Redo", stroke = "M15 14L20 9L15 4M20 9L9.5 9A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20L13 20")
-    val SkipBack = icon("SkipBack", stroke = "M3 19L3 5M13 6L7 12L13 18M7 12L21 12")
-    val SkipForward = icon("SkipForward", stroke = "M17 12L3 12M11 18L17 12L11 6M21 5L21 19")
-    val Play = icon("Play", fill = "M6.4 6.4A1.6 1.6 0 0 1 8.806 5.018L18.404 10.616A1.6 1.6 0 0 1 18.406 13.382L8.806 18.982A1.6 1.6 0 0 1 6.4 17.6Z", stroke = "M6.4 6.4A1.6 1.6 0 0 1 8.806 5.018L18.404 10.616A1.6 1.6 0 0 1 18.406 13.382L8.806 18.982A1.6 1.6 0 0 1 6.4 17.6Z", width = 1.2f)
-    val PlayRepeat = icon("PlayRepeat", fill = "M10.3 9.4L10.3 14.6L14.7 12Z", stroke = "M17 2L21 6L17 10M3 11L3 10A4 4 0 0 1 7 6L21 6M7 22L3 18L7 14M21 13L21 14A4 4 0 0 1 17 18L3 18", width = 1.4f)
-    val Pause = icon("Pause", fill = "M14.1 5.7L16.2 5.7A0.7 0.7 0 0 1 16.9 6.4L16.9 17.6A0.7 0.7 0 0 1 16.2 18.3L14.1 18.3A0.7 0.7 0 0 1 13.4 17.6L13.4 6.4A0.7 0.7 0 0 1 14.1 5.7ZM7.8 5.7" +
-            "L9.9 5.7A0.7 0.7 0 0 1 10.6 6.4L10.6 17.6A0.7 0.7 0 0 1 9.9 18.3L7.8 18.3A0.7 0.7 0 0 1 7.1 17.6L7.1 6.4A0.7 0.7 0 0 1 7.8 5.7Z", stroke = "M14.1 5.7L16.2 5.7A0.7 0.7 0 0 1 16.9 6.4L16.9 17.6A0.7 0.7 0 0 1 16.2 18.3L14.1 18.3A0.7 0.7 0 0 1 13.4 17.6L13.4 6.4A0.7 0.7 0 0 1 14.1 5.7ZM7.8 5.7" +
-            "L9.9 5.7A0.7 0.7 0 0 1 10.6 6.4L10.6 17.6A0.7 0.7 0 0 1 9.9 18.3L7.8 18.3A0.7 0.7 0 0 1 7.1 17.6L7.1 6.4A0.7 0.7 0 0 1 7.8 5.7Z", width = 1f)
+    val Undo = icon("Undo", stroke = "M8 14L4 10L8 6M4.5 10H14A5 5 0 0 1 19 15A5 5 0 0 1 14 20H11", width = 2.0f)
+    val Redo = icon("Redo", stroke = "M16 14L20 10L16 6M19.5 10H10A5 5 0 0 0 5 15A5 5 0 0 0 10 20H13", width = 2.0f)
+    val SkipBack = icon("SkipBack", fill = "M6 6H7.5A1 1 0 0 1 8.5 7V17A1 1 0 0 1 7.5 18H6A1 1 0 0 1 5 17V7A1 1 0 0 1 6 6ZM17.6 6.4A1.2 1.2 0 0 1 19.5 7.35V16.65A1.2 1.2 0 0 1 17.6 17.6L11 12.95A1.15 1.15 0 0 1 11 11.05Z")
+    val SkipForward = icon("SkipForward", fill = "M16.5 6H18A1 1 0 0 1 19 7V17A1 1 0 0 1 18 18H16.5A1 1 0 0 1 15.5 17V7A1 1 0 0 1 16.5 6ZM6.4 6.4L13 11.05A1.15 1.15 0 0 1 13 12.95L6.4 17.6A1.2 1.2 0 0 1 4.5 16.65V7.35A1.2 1.2 0 0 1 6.4 6.4Z")
+    val Play = icon("Play", fill = "M7 6.2A1.8 1.8 0 0 1 9.75 4.65L18.4 10.45A1.85 1.85 0 0 1 18.4 13.55L9.75 19.35A1.8 1.8 0 0 1 7 17.8Z")
+    val PlayRepeat = icon("PlayRepeat", fill = "M10.3 9.4L10.3 14.6L14.7 12Z", stroke = "M17 2L21 6L17 10M3 11L3 10A4 4 0 0 1 7 6L21 6M7 22L3 18L7 14M21 13L21 14A4 4 0 0 1 17 18L3 18", width = 1.6f)
+    val Pause = icon("Pause", fill = "M7.5 5H9.5A1.5 1.5 0 0 1 11 6.5V17.5A1.5 1.5 0 0 1 9.5 19H7.5A1.5 1.5 0 0 1 6 17.5V6.5A1.5 1.5 0 0 1 7.5 5ZM14.5 5H16.5A1.5 1.5 0 0 1 18 6.5V17.5A1.5 1.5 0 0 1 16.5 19H14.5A1.5 1.5 0 0 1 13 17.5V6.5A1.5 1.5 0 0 1 14.5 5Z")
     val Transition = icon("Transition", stroke = "M3 5L11 12L3 19ZM21 5L13 12L21 19Z")
     val CopyPaste = icon("CopyPaste", stroke = "M9 2L15 2A1 1 0 0 1 16 3L16 5A1 1 0 0 1 15 6L9 6A1 1 0 0 1 8 5L8 3A1 1 0 0 1 9 2ZM8 4L6 4A2 2 0 0 0 4 6L4 20A2 2 0 0 0 6 22L18 22A2 2 0 0 0 20 20" +
             "L20 18M16 4L18 4A2 2 0 0 1 20 6L20 10M21 14L11 14M15 10L11 14L15 18")
@@ -136,9 +133,9 @@ internal object ChromeIcons {
     val Model3d = icon("Model3d", stroke = "M10 22L10 14M2.336 8.89L10 14L21.715 6.971M22 14A2 2 0 0 1 21.029 15.715L11.029 21.715A2 2 0 0 1 8.891 21.665L2.891 17.665A2 2 0 0 1 2 16" +
             "L2 10A2 2 0 0 1 2.971 8.285L12.971 2.285A2 2 0 0 1 15.109 2.335L21.109 6.335A2 2 0 0 1 22 8Z")
 
-    val Close = icon("Close", stroke = "M18.9 5.1L5.1 18.9M5.1 5.1L18.9 18.9")
+    val Close = icon("Close", stroke = "M6.5 6.5L17.5 17.5M17.5 6.5L6.5 17.5", width = 2.1f)
     val Fullscreen = icon("Fullscreen", stroke = "M8 3L5 3A2 2 0 0 0 3 5L3 8M21 8L21 5A2 2 0 0 0 19 3L16 3M3 16L3 19A2 2 0 0 0 5 21L8 21M16 21L19 21A2 2 0 0 0 21 19L21 16")
-    val ChevronDown = icon("ChevronDown", stroke = "M6 9L12 15L18 9")
+    val ChevronDown = icon("ChevronDown", stroke = "M6 9L12 15L18 9", width = 2.1f)
     val Pencil = icon("Pencil", stroke = "M21.174 6.812A1 1 0 0 0 17.188 2.825L3.842 16.174A2 2 0 0 0 3.342 17.004L2.021 21.356A0.5 0.5 0 0 0 2.644 21.978L6.997 20.658A2 2 0 0 0 7.827 20.161Z" +
             "M15 5L19 9")
 
@@ -155,13 +152,13 @@ internal object ChromeIcons {
             "L17.36 15.646A0.5 0.5 0 0 1 16.653 15.646L8.354 7.348A0.5 0.5 0 0 1 8.354 6.641L9.298 5.697A2.41 2.41 0 0 1 12.706 5.697L13.65 6.641" +
             "A0.5 0.5 0 0 0 14.357 6.641ZM9 8C7.196 10.71 5.03 11.46 2.417 11.948A0.507 0.507 0 0 0 2.115 12.767L9.435 21.65A1 1 0 0 0 10.62 21.854" +
             "C12.735 20.405 16 16.792 16 15")
-    val ChevronRight = icon("ChevronRight", stroke = "M9 18L15 12L9 6")
+    val ChevronRight = icon("ChevronRight", stroke = "M9 6L15 12L9 18", width = 2.1f)
 }
 
 private val PREVIEW_FRAME = "M3 13L3 11A2 2 0 0 1 5 9L7 9M17 9L19 9A2 2 0 0 1 21 11L21 13M21 23L21 25A2 2 0 0 1 19 27L17 27M7 27L5 27A2 2 0 0 1 3 25L3 23M9 14.6L15 14.6" +
             "A1.5 1.5 0 0 1 16.5 16.1L16.5 19.9A1.5 1.5 0 0 1 15 21.4L9 21.4A1.5 1.5 0 0 1 7.5 19.9L7.5 16.1A1.5 1.5 0 0 1 9 14.6Z"
 
-private fun icon(name: String, stroke: String? = null, fill: String? = null, width: Float = 1.6f, w: Float = 24f, h: Float = 24f): ImageVector =
+private fun icon(name: String, stroke: String? = null, fill: String? = null, width: Float = 2.0f, w: Float = 24f, h: Float = 24f): ImageVector =
     ImageVector.Builder(name, w.dp, h.dp, w, h).apply {
         if (fill != null) addPath(addPathNodes(fill), pathFillType = PathFillType.NonZero, fill = SolidColor(Color.White))
         if (stroke != null) {
