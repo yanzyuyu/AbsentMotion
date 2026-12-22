@@ -1,0 +1,128 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag name
+        default: 'v5.7.0-rust.1'
+  push:
+    tags:
+      - 'v*-rust*'
+
+permissions:
+  contents: write
+
+jobs:
+  release-arm64:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    container: debian:trixie
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      ANDROID_HOME: /opt/android-sdk
+      ANDROID_NDK: /opt/android-sdk/ndk/30.0.16248370
+    steps:
+      - name: Install packages
+        working-directory: /
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates curl unzip xz-utils bzip2 python3 build-essential clang lld ninja-build openjdk-21-jdk-headless
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: recursive
+      - name: Install the Android SDK
+        run: |
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          echo '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258  /tmp/cmdline-tools.zip' | sha256sum -c -
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools
+          mv /tmp/cmdline-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" "cmake;3.31.6" "ndk;30.0.16248370"
+      - name: Prepare source
+        run: |
+          rm -rf third_party/whisper.cpp/models third_party/whisper.cpp/examples third_party/whisper.cpp/bindings third_party/ncnn/examples third_party/ncnn/benchmark third_party/ncnn/python third_party/ncnn/images
+          echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+      - name: Install Rust and build amrust
+        run: |
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --target aarch64-linux-android
+          export PATH="$HOME/.cargo/bin:$PATH"
+          cargo test --manifest-path shared/rust/amrust/Cargo.toml
+          bash tools/build_rust.sh arm64-v8a
+      - name: Build Skia for Android 8
+        run: tools/build_skia.sh compat
+      - name: Build compat arm64 release APK
+        run: ./gradlew :app:assembleCompatRelease --no-daemon
+      - name: Check unsigned APK packaging
+        run: |
+          python3 tools/apk_check.py --unsigned android/build/outputs/apk/compat/release/*.apk
+          python3 tools/api_floor.py --min 26 android/build/outputs/apk/compat/release/*.apk
+      - name: Sign APK
+        run: |
+          RAW_APK="$(ls android/build/outputs/apk/compat/release/*.apk | head -n 1)"
+          OUT_APK="AbsentMotion-5.7.0-rust-arm64.apk"
+          PASS="$(python3 -c 'import secrets; print(secrets.token_hex(16))')"
+          keytool -genkeypair -v -keystore /tmp/release.jks -alias absentmotion -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PASS" -keypass "$PASS" -dname "CN=AbsentMotion,O=yanzyuyu,C=ID"
+          "$ANDROID_HOME/build-tools/37.0.0/zipalign" -f -p 4 "$RAW_APK" /tmp/aligned.apk
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" sign --ks /tmp/release.jks --ks-key-alias absentmotion --ks-pass "pass:$PASS" --key-pass "pass:$PASS" --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out "$OUT_APK" /tmp/aligned.apk
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify "$OUT_APK"
+          rm -f /tmp/release.jks /tmp/aligned.apk
+          ls -lh "$OUT_APK"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: AbsentMotion-5.7.0-rust-arm64-apk
+          path: AbsentMotion-5.7.0-rust-arm64.apk
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || 'v5.7.0-rust.1' }}
+          ASSET: AbsentMotion-5.7.0-rust-arm64.apk
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+
+          token = os.environ["GH_TOKEN"]
+          repo = os.environ["REPO"]
+          tag = os.environ["TAG"]
+          asset_path = os.environ["ASSET"]
+          asset_name = os.path.basename(asset_path)
+
+          def api(url, method="GET", body=None, content_type="application/json"):
+              req = urllib.request.Request(url, data=body, method=method)
+              req.add_header("Authorization", f"Bearer {token}")
+              req.add_header("Accept", "application/vnd.github+json")
+              if body is not None:
+                  req.add_header("Content-Type", content_type)
+              with urllib.request.urlopen(req) as resp:
+                  raw = resp.read()
+                  return json.loads(raw) if raw else {}
+
+          try:
+              release = api(f"https://api.github.com/repos/{repo}/releases/tags/{tag}")
+          except urllib.error.HTTPError as e:
+              if e.code != 404:
+                  raise
+              payload = json.dumps({
+                  "tag_name": tag,
+                  "name": f"AbsentMotion {tag}",
+                  "body": "Signed arm64-v8a compat release (minSdk 26) built with Rust core amrust (XML parser, structural migration, importer guards, audio DSP) alongside original C++ Skia engine.",
+                  "draft": False,
+                  "prerelease": False,
+              }).encode("utf-8")
+              release = api(f"https://api.github.com/repos/{repo}/releases", method="POST", body=payload)
+
+          for existing in release.get("assets", []):
+              if existing.get("name") == asset_name:
+                  api(existing["url"], method="DELETE")
+
+          upload_url = release["upload_url"].split("{")[0] + f"?name={asset_name}"
+          with open(asset_path, "rb") as f:
+              data = f.read()
+          uploaded = api(upload_url, method="POST", body=data, content_type="application/vnd.android.package-archive")
+          print("Published:", uploaded.get("browser_download_url"))
+          PY
