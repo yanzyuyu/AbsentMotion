@@ -133,7 +133,8 @@ data class XmlNode(
     }
 
     companion object {
-        fun parse(xml: String, maxNodes: Int = Int.MAX_VALUE): XmlNode = parse(xml.reader(), maxNodes)
+        fun parse(xml: String, maxNodes: Int = Int.MAX_VALUE): XmlNode =
+            app.absentmotion.rust.RustCore.parseXml(xml, maxNodes) ?: parse(xml.reader(), maxNodes)
 
         fun parse(source: Reader, maxNodes: Int = Int.MAX_VALUE): XmlNode {
             val parser = xmlParser()

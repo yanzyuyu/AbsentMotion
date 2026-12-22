@@ -59,6 +59,11 @@ jobs:
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
       - name: Build Skia
         run: tools/build_skia.sh
+      - name: Build Rust core
+        run: |
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --target aarch64-linux-android
+          export PATH="$HOME/.cargo/bin:$PATH"
+          bash tools/build_rust.sh arm64-v8a
       - name: Build the foss APK
         run: ./gradlew :app:assembleFossRelease --no-daemon
       - name: Check unsigned APK packaging
@@ -109,6 +114,12 @@ jobs:
         run: |
           tools/build_skia.sh compat
           tools/build_skia.sh compat32
+      - name: Build Rust core
+        run: |
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --target aarch64-linux-android --target armv7-linux-androideabi
+          export PATH="$HOME/.cargo/bin:$PATH"
+          bash tools/build_rust.sh arm64-v8a
+          bash tools/build_rust.sh armeabi-v7a
       - name: Build the compat APKs
         run: ./gradlew :app:assembleCompatRelease :app:assembleCompat32Release --no-daemon
       - name: Check unsigned APK packaging
@@ -163,6 +174,11 @@ jobs:
         run: |
           tools/build_skia.sh x64
           tools/build_skia.sh compat-x64
+      - name: Build Rust core
+        run: |
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --target x86_64-linux-android
+          export PATH="$HOME/.cargo/bin:$PATH"
+          bash tools/build_rust.sh x86_64
       - name: Build the x86_64 APKs
         run: |
           ./gradlew -PamAbi=x86_64 :app:assembleFossRelease :app:assembleCompatRelease --no-daemon
@@ -214,6 +230,9 @@ jobs:
         id: quick
         run: |
           echo 'org.gradle.java.home=/usr/lib/jvm/java-21-openjdk-amd64' >> gradle.properties
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
+          export PATH="$HOME/.cargo/bin:$PATH"
+          cargo test --manifest-path shared/rust/amrust/Cargo.toml
           sh tools/check.sh --quick
       - name: Write the unit test report reader
         if: ${{ !cancelled() }}
