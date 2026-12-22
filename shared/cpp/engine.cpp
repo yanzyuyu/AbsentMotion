@@ -1857,7 +1857,8 @@ int EngineImpl::frame(Target* target, int64_t presentTimeNs, bool sync,
             }
             if (layer) {
                 layer->getCanvas()->clear(SK_ColorTRANSPARENT);
-                const std::function<void()> flush = [this] { this->flushPartial(); };
+                const bool syncPartial = target->encoder;
+                const std::function<void()> flush = [this, syncPartial] { this->flushPartial(false, syncPartial); };
                 SetLayerBreak(&flush);
                 paint(layer->getCanvas());
                 SetLayerBreak(nullptr);
