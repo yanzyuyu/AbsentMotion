@@ -70,27 +70,27 @@ jobs:
         uses: actions/cache@v4
         with:
           path: third_party/skia
-          key: skia-compat-arm64-v1-${{ hashFiles('tools/build_skia.sh', 'tools/skia-args.gn', 'tools/skia-patches/**') }}
+          key: skia-foss-arm64-v1-${{ hashFiles('tools/build_skia.sh', 'tools/skia-args.gn', 'tools/skia-patches/**') }}
       - name: Install Rust and build amrust
         run: |
           curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --target aarch64-linux-android
           export PATH="$HOME/.cargo/bin:$PATH"
           cargo test --manifest-path shared/rust/amrust/Cargo.toml
           bash tools/build_rust.sh arm64-v8a
-      - name: Build Skia for Android 8
+      - name: Build Skia
         if: steps.skia-cache.outputs.cache-hit != 'true'
         run: |
-          tools/build_skia.sh compat
-          rm -rf third_party/skia/out/android-arm64-compat/obj third_party/skia/.git
-      - name: Build compat arm64 release APK
-        run: ./gradlew :app:assembleCompatRelease --no-daemon
+          tools/build_skia.sh
+          rm -rf third_party/skia/out/android-arm64/obj third_party/skia/.git
+      - name: Build foss arm64 release APK
+        run: ./gradlew :app:assembleFossRelease --no-daemon
       - name: Check unsigned APK packaging
         run: |
-          python3 tools/apk_check.py --unsigned android/build/outputs/apk/compat/release/*.apk
-          python3 tools/api_floor.py --min 26 android/build/outputs/apk/compat/release/*.apk
+          python3 tools/apk_check.py --unsigned android/build/outputs/apk/foss/release/*.apk
+          python3 tools/api_floor.py android/build/outputs/apk/foss/release/*.apk
       - name: Sign APK
         run: |
-          RAW_APK="$(ls android/build/outputs/apk/compat/release/*.apk | head -n 1)"
+          RAW_APK="$(ls android/build/outputs/apk/foss/release/*.apk | head -n 1)"
           OUT_APK="Ymotion-5.7.0-arm64.apk"
           PASS="$(python3 -c 'import secrets; print(secrets.token_hex(16))')"
           keytool -genkeypair -v -keystore /tmp/release.jks -alias ymotion -keyalg RSA -keysize 2048 -validity 10000 -storepass "$PASS" -keypass "$PASS" -dname "CN=Ymotion,O=yanzyuyu,C=ID"
@@ -140,7 +140,7 @@ jobs:
               payload = json.dumps({
                   "tag_name": tag,
                   "name": f"Ymotion {tag}",
-                  "body": "Ymotion signed arm64-v8a release (minSdk 26) with sage green theme, Y logo, Rust core amrust, and optimized C++ Skia engine. Based on AbsentMotion (https://github.com/Comett1225/AbsentMotion) under Apache-2.0.",
+                  "body": "Ymotion signed Latest arm64-v8a release (Android 13+) with sage green theme, Y logo, Material 3 icons, Rust core amrust, and upstream Skia preview engine. Based on AbsentMotion (https://github.com/Comett1225/AbsentMotion) under Apache-2.0.",
                   "draft": False,
                   "prerelease": False,
               }).encode("utf-8")

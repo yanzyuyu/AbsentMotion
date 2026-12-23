@@ -165,14 +165,14 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier, reserveEnd: Dp = 
         var slow = 0
         var seen = state.engine.renders
         while (state.playing) {
-            kotlinx.coroutines.delay(150)
+            kotlinx.coroutines.delay(250)
             val now = state.engine.renders
             if (now == seen) continue
             seen = now
-            val budget = (1000.0 / state.scene.fps.coerceAtLeast(1)).coerceAtMost(33.4) * 1.25
+            val budget = (2000.0 / state.scene.fps.coerceAtLeast(1)).coerceAtMost(66.7)
             val last = state.engine.lastRenderMs
             slow = if (last > budget) slow + 1 else 0
-            if (slow >= 2 && playDivisor < PreviewQuality.Quarter.divisor) { playDivisor *= 2; slow = 0 }
+            if (slow >= 4 && playDivisor < PreviewQuality.Quarter.divisor) { playDivisor *= 2; slow = 0 }
         }
     }
     val auto = state.settings.previewQuality == PreviewQuality.Auto
@@ -184,15 +184,15 @@ fun Preview(state: EditorState, modifier: Modifier = Modifier, reserveEnd: Dp = 
         var quick = 0
         var seen = state.engine.renders
         while (true) {
-            kotlinx.coroutines.delay(120)
+            kotlinx.coroutines.delay(200)
             val now = state.engine.renders
             if (now == seen || autoSettled) continue
             seen = now
-            val budget = (1000.0 / state.scene.fps.coerceAtLeast(1)).coerceAtMost(33.4) * (if (state.playing) 1.15 else 2.0)
+            val budget = (1000.0 / state.scene.fps.coerceAtLeast(1)).coerceAtMost(33.4) * (if (state.playing) 1.5 else 2.5)
             val last = state.engine.lastRenderMs
             if (last > budget) { slow++; quick = 0 } else if (last * 3 < budget) { quick++; slow = 0 } else { slow = 0; quick = 0 }
             if (slow >= 2 && autoDivisor < PreviewQuality.Quarter.divisor) { autoDivisor *= 2; slow = 0 }
-            if (quick >= 8 && autoDivisor > 1) { autoDivisor /= 2; quick = 0 }
+            if (quick >= 6 && autoDivisor > 1) { autoDivisor /= 2; quick = 0 }
         }
     }
     LaunchedEffect(auto) {
